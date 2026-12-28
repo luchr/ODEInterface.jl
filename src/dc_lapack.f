@@ -1235,6 +1235,7 @@ C
      &          H,DD1,DD2,DD3,FCN,NFCN,Y0,Y,IJOB,X,M1,M2,NM1,
      &          E1,LDE1,Z1,Z2,Z3,CONT,F1,F2,IP1,IPHES,SCAL,ERR,
      &          FIRST,REJECT,FAC1,RPAR,IPAR)
+      USE, INTRINSIC :: IEEE_ARITHMETIC, ONLY: IEEE_IS_FINITE
       IMPLICIT DOUBLE PRECISION (A-H,O-Z)
       DIMENSION FJAC(LDJAC,N),FMAS(LDMAS,NM1),E1(LDE1,NM1),IP1(NM1),
      &     SCAL(N),IPHES(NM1),Z1(N),Z2(N),Z3(N),F1(N),F2(N),Y0(N),Y(N)
@@ -1436,7 +1437,12 @@ C
       DO  I=1,N
          ERR=ERR+(CONT(I)/SCAL(I))**2
       END DO
-      ERR=MAX(SQRT(ERR/N),1.D-10)
+      ERR=SQRT(ERR/N)
+      IF (.NOT.IEEE_IS_FINITE(ERR)) THEN
+         ERR=HUGE(ERR)
+         RETURN
+      END IF
+      ERR=MAX(ERR,1.D-10)
 C
       IF (ERR.LT.1.D0) RETURN
       IF (FIRST.OR.REJECT) THEN
@@ -1499,7 +1505,12 @@ C -----------------------------------
           DO I=1,N
              ERR=ERR+(CONT(I)/SCAL(I))**2
           END DO
-          ERR=MAX(SQRT(ERR/N),1.D-10)
+          ERR=SQRT(ERR/N)
+          IF (IEEE_IS_FINITE(ERR)) THEN
+             ERR=MAX(ERR,1.D-10)
+          ELSE
+             ERR=HUGE(ERR)
+          END IF
        END IF
        RETURN
 C
@@ -1517,6 +1528,7 @@ C
      &          H,DD,FCN,NFCN,Y0,Y,IJOB,X,M1,M2,NM1,NS,NNS,
      &          E1,LDE1,ZZ,CONT,FF,IP1,IPHES,SCAL,ERR,
      &          FIRST,REJECT,FAC1,RPAR,IPAR)
+      USE, INTRINSIC :: IEEE_ARITHMETIC, ONLY: IEEE_IS_FINITE
       IMPLICIT REAL*8 (A-H,O-Z)
       DIMENSION FJAC(LDJAC,N),FMAS(LDMAS,NM1),E1(LDE1,NM1),IP1(NM1),
      &     SCAL(N),IPHES(N),ZZ(NNS),FF(NNS),Y0(N),Y(N)
@@ -1767,7 +1779,12 @@ C
       DO  I=1,N
          ERR=ERR+(CONT(I)/SCAL(I))**2
       END DO
-      ERR=MAX(SQRT(ERR/N),1.D-10)
+      ERR=SQRT(ERR/N)
+      IF (.NOT.IEEE_IS_FINITE(ERR)) THEN
+         ERR=HUGE(ERR)
+         RETURN
+      END IF
+      ERR=MAX(ERR,1.D-10)
 C
       IF (ERR.LT.1.D0) RETURN
       IF (FIRST.OR.REJECT) THEN
@@ -1833,7 +1850,12 @@ C -----------------------------------
           DO I=1,N
              ERR=ERR+(CONT(I)/SCAL(I))**2
           END DO
-          ERR=MAX(SQRT(ERR/N),1.D-10)
+          ERR=SQRT(ERR/N)
+          IF (IEEE_IS_FINITE(ERR)) THEN
+             ERR=MAX(ERR,1.D-10)
+          ELSE
+             ERR=HUGE(ERR)
+          END IF
        END IF
        RETURN
 C
