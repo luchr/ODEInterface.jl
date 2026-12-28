@@ -1194,6 +1194,19 @@ end
 
 function test_solvers()
     test_vanilla()
+    @testset "RADAU maximum stages ($solver)" for solver in (radau, radau_i32)
+        opt = OptionsODE(
+            "RADAU maximum stages",
+            OPT_MAXSTAGES => 3,
+            OPT_RTOL => 1.0e-10,
+            OPT_ATOL => 1.0e-10,
+        )
+        rhs = (t, x) -> -x
+        t, x, retcode, _ = solver(rhs, 0.0, 1.0, [1.0], opt)
+        @test retcode == 1
+        @test t == 1.0
+        @test isapprox(only(x), exp(-1); rtol = 1.0e-7)
+    end
     test_mas_solvers()
     test_jac_solvers()
     return test_rhsdt_solvers()

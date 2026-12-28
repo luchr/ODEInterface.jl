@@ -886,6 +886,7 @@ function radau_impl(
         OPT = OPT_MINSTAGES; NSMIN = convert(FInt, getOption(opt, OPT, 3))
         @assert NSMIN ∈ (1, 3, 5, 7) && NSMIN ≤ NSMAX
         args.IWORK[11] = NSMIN
+        args.IWORK[12] = NSMAX
 
         OPT = OPT_INITSTAGES; NSINIT = convert(FInt, getOption(opt, OPT, NSMIN))
         @assert NSINIT ∈ (1, 3, 5, 7) && NSMIN ≤ NSINIT ≤ NSMAX
