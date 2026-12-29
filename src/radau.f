@@ -912,6 +912,8 @@ C --- CHANGE THE ORDER HERE IF NECESSARY
          UNEXP=.FALSE.
          IF (CHANGE) THEN
             NS=NSNEW
+C --- SCAL IS REBUILT BELOW. APPLY H, NOT THE RETRY RATIO.
+            HHFAC=H
             ICHAN=1
             NNS=N*NS
             NSCON=NS
