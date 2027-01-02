@@ -1436,7 +1436,19 @@ C
       DO  I=1,N
          ERR=ERR+(CONT(I)/SCAL(I))**2
       END DO
-      ERR=MAX(SQRT(ERR/N),1.D-10)
+      ERR=SQRT(ERR/N)
+C     .LE.HUGE IS FALSE FOR NAN AND +INF. IEEE_ARITHMETIC IS NOT USED:
+C     GFORTRAN DOES NOT SHIP THAT MODULE ON EVERY TARGET (ARM MUSL).
+      IF (.NOT.(ERR.LE.HUGE(ERR))) THEN
+         ERR=HUGE(ERR)
+C        A NAN IN Y0=F(X,Y) ALONE, E.G. 0/0 AT THE INITIAL POINT,
+C        LEAVES THE TRIAL STATE VALID: KEEP THE FLOOR FOR IT.
+         IF (ANY(Y0(1:N).NE.Y0(1:N)).AND.ALL(ABS(Z1(1:N)).LE.ERR)
+     &       .AND.ALL(ABS(Z2(1:N)).LE.ERR)
+     &       .AND.ALL(ABS(Z3(1:N)).LE.ERR)) ERR=1.D-10
+         RETURN
+      END IF
+      ERR=MAX(ERR,1.D-10)
 C
       IF (ERR.LT.1.D0) RETURN
       IF (FIRST.OR.REJECT) THEN
@@ -1499,7 +1511,12 @@ C -----------------------------------
           DO I=1,N
              ERR=ERR+(CONT(I)/SCAL(I))**2
           END DO
-          ERR=MAX(SQRT(ERR/N),1.D-10)
+          ERR=SQRT(ERR/N)
+          IF (ERR.LE.HUGE(ERR)) THEN
+             ERR=MAX(ERR,1.D-10)
+          ELSE
+             ERR=HUGE(ERR)
+          END IF
        END IF
        RETURN
 C
@@ -1767,7 +1784,18 @@ C
       DO  I=1,N
          ERR=ERR+(CONT(I)/SCAL(I))**2
       END DO
-      ERR=MAX(SQRT(ERR/N),1.D-10)
+      ERR=SQRT(ERR/N)
+C     .LE.HUGE IS FALSE FOR NAN AND +INF. IEEE_ARITHMETIC IS NOT USED:
+C     GFORTRAN DOES NOT SHIP THAT MODULE ON EVERY TARGET (ARM MUSL).
+      IF (.NOT.(ERR.LE.HUGE(ERR))) THEN
+         ERR=HUGE(ERR)
+C        A NAN IN Y0=F(X,Y) ALONE, E.G. 0/0 AT THE INITIAL POINT,
+C        LEAVES THE TRIAL STATE VALID: KEEP THE FLOOR FOR IT.
+         IF (ANY(Y0(1:N).NE.Y0(1:N)).AND.ALL(ABS(ZZ(1:N*NS)).LE.ERR))
+     &       ERR=1.D-10
+         RETURN
+      END IF
+      ERR=MAX(ERR,1.D-10)
 C
       IF (ERR.LT.1.D0) RETURN
       IF (FIRST.OR.REJECT) THEN
@@ -1833,7 +1861,12 @@ C -----------------------------------
           DO I=1,N
              ERR=ERR+(CONT(I)/SCAL(I))**2
           END DO
-          ERR=MAX(SQRT(ERR/N),1.D-10)
+          ERR=SQRT(ERR/N)
+          IF (ERR.LE.HUGE(ERR)) THEN
+             ERR=MAX(ERR,1.D-10)
+          ELSE
+             ERR=HUGE(ERR)
+          END IF
        END IF
        RETURN
 C
