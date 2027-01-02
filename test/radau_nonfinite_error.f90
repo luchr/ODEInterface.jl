@@ -15,7 +15,10 @@ program radau_nonfinite_error
     do estimator = 1, 2
         call check('primary floor', zero, nan, .true., .false., floor, 0)
         call check('primary finite rejection', two, nan, .false., .false., two, 0)
-        call check('primary NaN', nan, quarter, .true., .false., rejection, 0)
+        call check('start-point NaN', nan, quarter, .true., .false., floor, 0)
+        call check('start-point and stage NaN', nan, quarter, .true., .false., rejection, 0, nan)
+        call check('start-point NaN, infinite stage', nan, quarter, .true., .false., rejection, 0, inf)
+        call check('primary NaN', two, quarter, .true., .false., rejection, 0, nan)
         call check('primary infinity', inf, quarter, .false., .true., rejection, 0)
         call check('retry NaN', two, nan, .true., .false., rejection, 1)
         call check('retry infinity', two, inf, .false., .true., rejection, 1)
@@ -27,11 +30,12 @@ program radau_nonfinite_error
 
 contains
 
-    subroutine check(label, initial_rhs, retry_value, first, reject, expected, expected_calls)
+    subroutine check(label, initial_rhs, retry_value, first, reject, expected, expected_calls, stage)
         character(*), intent(in) :: label
         real(real64), intent(in) :: initial_rhs, retry_value, expected
         logical, intent(in) :: first, reject
         integer, intent(in) :: expected_calls
+        real(real64), intent(in), optional :: stage
         integer, parameter :: n = 1, ns = 5, nns = n * ns
         real(real64), parameter :: one = 1.0_real64
         real(real64) :: fjac(n,n), fmas(n,n), e1(n,n), y0(n), y(n), dd(ns), zz(n,ns), ff(nns)
@@ -51,6 +55,8 @@ contains
         y0 = initial_rhs
         dd = one
         zz = zero
+        ! Only the last stage, so that every stage array has to be inspected.
+        if (present(stage)) zz(n, merge(3, ns, estimator == 1)) = stage
         scal = one
         rpar = retry_value
         nfcn = 0
